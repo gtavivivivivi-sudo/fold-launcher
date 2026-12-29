@@ -1,0 +1,29 @@
+name: Build launcher
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: LawnchairLauncher/lawnchair
+          ref: 8a545d294972d4b22cfc9a1c253c4b5c5dac4dbe
+          submodules: true
+          path: lc
+      - run: python3 patch.py lc
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew assembleLawnWithQuickstepGithubDebug
+        working-directory: lc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-apk
+          path: lc/build/outputs/apk/**/*.apk
